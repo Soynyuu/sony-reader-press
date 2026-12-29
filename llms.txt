@@ -1,0 +1,25 @@
+# prs650-press
+
+> An open-source Agent Skill and zero-setup Python CLI (`uv run`) for converting blogs, websites, RSS/Atom feeds, Markdown/HTML/text files, and PDFs into Sony Reader PRS-650–optimized EPUB 2.0.1 ebooks and 6-inch E Ink (600×800 px, 16-level grayscale) PDFs.
+
+## Key Capabilities
+
+- `web <inputs...> -o out.epub`: Extracts main article content from URLs or renders local `.md`/`.html`/`.txt` files into strict EPUB 2.0.1 (`version="2.0"`, `toc.ncx`, XHTML 1.1, `ZIP_STORED` mimetype, chapters split `< 180 KB` for Adobe RMSDK's ~260 KB limit, images resized `<= 560×720` in 16-level grayscale, auto-generated 600×800 cover).
+- `feed <feed_url> -o out.epub`: Fetches RSS 2.0 or Atom feeds (`--limit`, `--fetch-full`) into multi-chapter EPUB 2.0.1.
+- `pdf <input.pdf> -o <out.pdf|out.epub>`:
+  - `--mode raster` (default): Auto-crops white margins, supports `--split none|vertical|2col` and `--landscape`, enhances gamma/contrast, outputs 600×800 16-level grayscale PDF.
+  - `--mode vector`: Crops PDF `CropBox` without rasterizing to preserve sharp vector fonts.
+  - `--mode epub`: Extracts text and images into a reflowable EPUB 2.0.1.
+- `inspect <file>`: Validates EPUB 2.0.1 and PDF compatibility for PRS-650 (`PASS` / `WARN` / `FAIL`).
+
+## Installation
+
+- Agent Skill: `npx skills add Soynyuu/prs650-press`
+- Standalone CLI: `uv run scripts/prs650_press.py --help`
+
+## Key Files
+
+- [SKILL.md](./SKILL.md): Agent Skill definition and workflow instructions.
+- [scripts/prs650_press.py](./scripts/prs650_press.py): Self-contained PEP 723 Python CLI (MIT-compatible dependencies only: `httpx`, `beautifulsoup4`, `lxml`, `readability-lxml`, `markdown`, `Pillow`, `pypdf`, `pypdfium2`).
+- [references/prs650-specs.md](./references/prs650-specs.md): Sony Reader PRS-650 hardware specs, Adobe RMSDK constraints, Japanese support, and USB transfer guide.
+- [README.md](./README.md): Full bilingual documentation, usage examples, FAQ, and disclaimers.
