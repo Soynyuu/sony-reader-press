@@ -5,17 +5,17 @@
 [![uv](https://img.shields.io/badge/uv-zero--setup-purple.svg)](https://docs.astral.sh/uv/)
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-skills.sh-green.svg)](./SKILL.md)
 
-**`sony-reader-press`** is an open-source **Agent Skill** and **zero-setup Python CLI** that converts blogs, websites, RSS/Atom feeds, Markdown/HTML/text files, and PDFs into **EPUB 2.0.1** ebooks and **600×800 px (16-level grayscale) E Ink PDFs** optimized for **Sony Reader PRS-350 / PRS-650 / PRS-T1 / PRS-T2**.
+**English** | [日本語](./README.ja.md)
 
-**`sony-reader-press`** は、**Sony Reader PRS-350 / PRS-650 / PRS-T1 / PRS-T2**（共通仕様：600×800px / 16階調グレースケール E Ink Pearl / EPUB 2.0.1・Adobe RMSDK）向けに、ブログ・Webサイト・RSS/Atomフィード・Markdown・HTML・テキスト・自炊/論文PDFを最適化変換・検証する **Agent Skill 兼 スタンドアロン CLI ツール**です。
+**`sony-reader-press`** is an open-source **Agent Skill** and **zero-setup Python CLI** that converts blogs, websites, RSS/Atom feeds, Markdown/HTML/text files, and PDFs into **EPUB 2.0.1** ebooks and **600×800 px (16-level grayscale) E Ink PDFs** optimized for **Sony Reader PRS-350 / PRS-650 / PRS-T1 / PRS-T2**.
 
 ---
 
-## Compatible Sony Reader Models / 対応機種
+## Compatible Sony Reader Models
 
 All four models share the exact same **600×800 px** resolution, **16-level grayscale E Ink Pearl** display, and **EPUB 2.0.1 (Adobe RMSDK)** rendering engine, so generated files work natively across all of them:
 
-| Model | Screen | Resolution & Grayscale | Formats |
+| Model | Screen | Resolution & Grayscale | Supported Formats |
 | :--- | :--- | :--- | :--- |
 | **PRS-350** (Pocket Edition, 2010) | 5-inch E Ink Pearl | 600×800 px, 16-level grayscale | EPUB 2.0.1, PDF |
 | **PRS-650** (Touch Edition, 2010) | 6-inch E Ink Pearl | 600×800 px, 16-level grayscale | EPUB 2.0.1, PDF |
@@ -26,7 +26,7 @@ All four models share the exact same **600×800 px** resolution, **16-level gray
 
 ## Supported Inputs & Output Matrix
 
-| Input Source / 入力ソース | Command | Output Format / 出力形式 | Key Optimizations / 主な最適化 |
+| Input Source | Command | Output Format | Key Optimizations |
 | :--- | :--- | :--- | :--- |
 | **Blogs & Web Articles** (URL) | `web <urls...> -o out.epub` | Reflowable **EPUB 2.0.1** | Main-content extraction (`readability`), 16-gray images (`<= 560×720`), auto-split `< 180 KB` |
 | **RSS / Atom Feeds** | `feed <feed_url> -o out.epub` | Multi-chapter **EPUB 2.0.1** | Bundles latest N posts (`--limit`), optional `--fetch-full` article scraping |
@@ -48,13 +48,13 @@ The classic **Sony Reader** lineup (`PRS-350 / 650 / T1 / T2`) remains great for
 | **~260 KB Chapter Limit** | Long blog series or books crash or stall old RMSDK | Automatically splits chapters safely under **180 KB** at block boundaries |
 | **600×800 / 16-Level Grayscale** | High-res color images waste RAM and dither poorly on E Ink | Resizes images to `<= 560×720`, enhances contrast, quantizes to **16 grayscale levels** |
 | **5"–6" Screen & PDF Reflow** | A4/2-col PDFs have tiny text; on-device margin cut is slow on scans | Pre-crops white margins, splits `2col` / `vertical`, outputs exact **600×800** pages |
-| **Japanese Text / 縦書き** | EPUB 2 RMSDK lacks EPUB 3 `vertical-rl`; non-JP firmware lacks CJK fonts | Supports `--embed-font` for EPUB 2; preserves vertical Japanese via `--mode raster` PDF |
+| **Japanese Text / Vertical Layout** | EPUB 2 RMSDK lacks EPUB 3 `vertical-rl`; non-JP firmware lacks CJK fonts | Supports `--embed-font` for EPUB 2; preserves vertical layout via `--mode raster` PDF |
 
 ---
 
 ## Quick Start & Installation
 
-### 1. Zero-Clone One-Liner (`uvx`) — Instant Try
+### 1. Zero-Clone One-Liner (`uvx`)
 
 Requires only [`uv`](https://docs.astral.sh/uv/). Run directly from GitHub without cloning:
 
@@ -74,14 +74,14 @@ Or clone directly into your skills directory:
 git clone https://github.com/Soynyuu/sony-reader-press.git ~/.agents/skills/sony-reader-press
 ```
 
-#### AI Agent Prompt Examples / AI エージェントへの頼み方例
+#### Example Prompts for Your AI Agent
 
 Once the skill is installed, just ask your AI agent in natural language:
 
-- 「この記事（URL）を Sony Reader PRS-650 で読める EPUB にして」
-- 「このブログの RSS フィードから最新5記事をまとめて PRS-T1 用の電子書籍にして」
-- 「この2段組の論文 PDF を PRS-350 / PRS-T2 向けに余白カット＆左右分割して」
-- "Convert this Markdown book into a PRS-650 compatible EPUB 2 and validate it."
+- "Convert this blog post URL into an EPUB 2 file optimized for Sony Reader PRS-650."
+- "Bundle the latest 5 posts from this RSS feed into a PRS-T1 ebook."
+- "Crop margins and split this 2-column academic paper PDF for my PRS-350."
+- "Convert this Markdown book into a Sony Reader EPUB and validate it with inspect."
 
 ### 3. Local CLI (`git clone` + `uv run`)
 
@@ -105,7 +105,7 @@ uv run scripts/sony_reader_press.py web "https://example.com/blog-post" -o artic
 uv run scripts/sony_reader_press.py web ch1.md ch2.md "https://example.com/ch3" \
   --title "Reading Collection" --author "Author Name" -o collection.epub
 
-# Embed a custom .ttf/.otf font (recommended for Japanese on international firmware)
+# Embed a custom .ttf/.otf font (recommended for CJK text on international firmware)
 uv run scripts/sony_reader_press.py web article.md --embed-font /path/to/NotoSerifJP.ttf -o out.epub
 ```
 
@@ -141,7 +141,7 @@ uv run scripts/sony_reader_press.py inspect output_prs.pdf
 
 ---
 
-## FAQ / よくある質問
+## FAQ
 
 <details>
 <summary><strong>Q: Why does sony-reader-press generate EPUB 2.0.1 instead of EPUB 3?</strong></summary>
@@ -150,14 +150,14 @@ Sony Reader `PRS-350 / PRS-650 / PRS-T1 / PRS-T2` run an older Adobe Reader Mobi
 </details>
 
 <details>
-<summary><strong>Q: How are Japanese fonts and vertical writing (縦書き) handled?</strong></summary>
+<summary><strong>Q: How are Japanese fonts and vertical writing handled?</strong></summary>
 
 - **Horizontal Japanese EPUB**: Japanese-market units include built-in Iwata Mincho fonts, so UTF-8 EPUB 2 files display Japanese out of the box. For international units without CJK fonts, pass `--embed-font /path/to/font.ttf`.
-- **Vertical Japanese (縦書き)**: Because EPUB 2 RMSDK does not natively support EPUB 3 `writing-mode: vertical-rl`, vertical Japanese documents should be converted using `pdf --mode raster`, which renders pages into crisp 600×800 16-level grayscale PDFs.
+- **Vertical Japanese**: Because EPUB 2 RMSDK does not natively support EPUB 3 `writing-mode: vertical-rl`, vertical Japanese documents should be converted using `pdf --mode raster`, which renders pages into crisp 600×800 16-level grayscale PDFs.
 </details>
 
 <details>
-<summary><strong>Q: How do I convert 2-column academic papers or scanned PDFs (自炊PDF)?</strong></summary>
+<summary><strong>Q: How do I convert 2-column academic papers or scanned PDFs?</strong></summary>
 
 Use `pdf --mode raster --split 2col` for 2-column papers, or `pdf --mode raster --split vertical` for tall single-column pages. `sony-reader-press` automatically detects and crops white margins, boosts gamma/contrast, and resizes each region to 600×800 in 16-level grayscale.
 </details>
@@ -165,7 +165,7 @@ Use `pdf --mode raster --split 2col` for 2-column papers, or `pdf --mode raster 
 <details>
 <summary><strong>Q: Do I need Calibre or a manual Python virtualenv?</strong></summary>
 
-No. `sony_reader_press.py` uses PEP 723 inline script metadata and `pyproject.toml`, so `uvx` or `uv run` automatically resolves all pure/permissive Python dependencies in an isolated cache without Calibre, `k2pdfopt`, or manual `pip install`.
+No. `sony_reader_press.py` uses PEP 723 inline script metadata and `pyproject.toml`, so `uvx` or `uv run` automatically resolves all permissive Python dependencies in an isolated cache without Calibre, `k2pdfopt`, or manual `pip install`.
 </details>
 
 <details>
@@ -189,17 +189,18 @@ sony-reader-press/
 ├── scripts/sony_reader_press.py     # Zero-setup PEP 723 CLI (web, feed, pdf, inspect)
 ├── references/sony-reader-specs.md  # PRS-350/650/T1/T2 specs, RMSDK & USB transfer guide
 ├── llms.txt                         # Machine-readable summary for AI crawlers & agents
-├── README.md
+├── README.md                        # English documentation
+├── README.ja.md                     # Japanese documentation
 └── LICENSE                          # MIT License
 ```
 
 ---
 
-## Disclaimer & Trademarks / 免責事項・著作権・商標
+## Disclaimer & Trademarks
 
-- **非公式プロジェクト / Unofficial Tool**: `sony-reader-press` is an independent, unofficial open-source project and is not affiliated with, endorsed by, or sponsored by Sony Corporation, E Ink Corporation, or Adobe Inc.
-- **商標 / Trademarks**: "Sony", "Reader", "PRS-350", "PRS-650", "PRS-T1", "PRS-T2", "E Ink", and "Adobe" are trademarks or registered trademarks of their respective owners. Product names are used solely for compatibility description.
-- **著作権・利用上の注意 / Copyright & Fair Use**: 変換ツール自体はオープンソースですが、Web記事・ブログ・PDF等の変換データは著作権法（私的利用の範囲）および各サイトの利用規約を遵守してご利用ください。第三者の著作物を変換したファイルの再配布は行わないでください。
+- **Unofficial Tool**: `sony-reader-press` is an independent, unofficial open-source project and is not affiliated with, endorsed by, or sponsored by Sony Corporation, E Ink Corporation, or Adobe Inc.
+- **Trademarks**: "Sony", "Reader", "PRS-350", "PRS-650", "PRS-T1", "PRS-T2", "E Ink", and "Adobe" are trademarks or registered trademarks of their respective owners. Product names are used solely for compatibility description.
+- **Copyright & Fair Use**: While this conversion tool is open-source, please ensure any converted web articles, blogs, or PDFs are used strictly within applicable copyright laws (such as personal/private use) and each site's terms of service. Do not redistribute converted third-party copyrighted works.
 
 ---
 

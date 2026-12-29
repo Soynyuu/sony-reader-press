@@ -24,4 +24,5 @@
 - [pyproject.toml](./pyproject.toml): Packaging metadata for `uvx` execution.
 - [scripts/sony_reader_press.py](./scripts/sony_reader_press.py): Self-contained PEP 723 Python CLI (MIT-compatible dependencies only: `httpx`, `beautifulsoup4`, `lxml`, `readability-lxml`, `markdown`, `Pillow`, `pypdf`, `pypdfium2`).
 - [references/sony-reader-specs.md](./references/sony-reader-specs.md): Sony Reader PRS-350/650/T1/T2 specs, Adobe RMSDK constraints, Japanese support, and USB transfer guide.
-- [README.md](./README.md): Full bilingual documentation, prompt examples, FAQ, and disclaimers.
+- [README.md](./README.md): English documentation, prompt examples, FAQ, and disclaimers.
+- [README.ja.md](./README.ja.md): Japanese documentation, prompt examples, FAQ, and disclaimers.
