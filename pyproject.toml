@@ -22,10 +22,10 @@ dependencies = [
 ]
 
 [project.scripts]
-sony-reader-press = "sony_reader_press:main"
+sony-reader-press = "sony_reader_press.cli:main"
 
 [tool.hatch.build.targets.wheel]
-only-include = ["scripts/sony_reader_press.py"]
+packages = ["src/sony_reader_press"]
 
-[tool.hatch.build.targets.wheel.sources]
-"scripts" = ""
+[tool.pytest.ini_options]
+pythonpath = ["src"]
