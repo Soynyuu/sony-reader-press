@@ -9,7 +9,8 @@
 #   "readability-lxml>=0.8.1",
 #   "markdown>=3.6",
 #   "pillow>=10.0",
-#   "pymupdf>=1.24",
+#   "pypdf>=5.0",
+#   "pypdfium2>=4.30",
 # ]
 # ///
 """prs650-press: Convert blogs, websites, feeds, docs, and PDFs for Sony Reader PRS-650."""
@@ -21,7 +22,6 @@ import html
 import io
 import os
 import re
-import statistics
 import sys
 import uuid
 import xml.etree.ElementTree as ET
@@ -32,9 +32,10 @@ from pathlib import Path
 from typing import Iterable
 from urllib.parse import urljoin, urlparse
 
-import pymupdf as fitz
 import httpx
 import markdown as md_lib
+import pypdf
+import pypdfium2 as pdfium
 from bs4 import BeautifulSoup, Comment, NavigableString, Tag
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
 from readability import Document
@@ -941,97 +942,83 @@ def _fit_to_prs650_canvas(img: Image.Image, target_w: int, target_h: int, gamma:
     return canvas
 
 
-def _pdf_raster(doc: fitz.Document, out_path: Path, args: argparse.Namespace) -> None:
+def _pdf_raster(in_path: Path, out_path: Path, args: argparse.Namespace) -> None:
     target_w, target_h = (PRS650_H, PRS650_W) if args.landscape else (PRS650_W, PRS650_H)
-    pt_w = target_w * 72.0 / 167.0
-    pt_h = target_h * 72.0 / 167.0
+    rendered_pages: list[Image.Image] = []
 
-    out_pdf = fitz.open()
-    for page in doc:
-        pix = page.get_pixmap(dpi=args.dpi, colorspace=fitz.csGRAY, alpha=False)
-        img = Image.frombytes("L", [pix.width, pix.height], pix.samples)
-        bbox = _find_ink_bbox(img, white_threshold=args.white_threshold)
-        cropped = _crop_with_margin(img, bbox, args.margin)
-        for region in _split_regions(cropped, args.split):
-            final_img = _fit_to_prs650_canvas(region, target_w, target_h, args.gamma, args.contrast)
-            buf = io.BytesIO()
-            final_img.save(buf, format="PNG", optimize=True)
-            new_page = out_pdf.new_page(width=pt_w, height=pt_h)
-            new_page.insert_image(fitz.Rect(0, 0, pt_w, pt_h), stream=buf.getvalue())
+    pdf = pdfium.PdfDocument(str(in_path))
+    try:
+        for page in pdf:
+            pil_page = page.render(scale=args.dpi / 72.0).to_pil().convert("L")
+            bbox = _find_ink_bbox(pil_page, white_threshold=args.white_threshold)
+            cropped = _crop_with_margin(pil_page, bbox, args.margin)
+            for region in _split_regions(cropped, args.split):
+                rendered_pages.append(_fit_to_prs650_canvas(region, target_w, target_h, args.gamma, args.contrast))
+    finally:
+        pdf.close()
 
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_pdf.save(str(out_path), deflate=True, garbage=3)
-    out_pdf.close()
-
-
-def _pdf_vector(doc: fitz.Document, out_path: Path, args: argparse.Namespace) -> None:
-    for page in doc:
-        pix = page.get_pixmap(dpi=72, colorspace=fitz.csGRAY, alpha=False)
-        img = Image.frombytes("L", [pix.width, pix.height], pix.samples)
-        bbox = _find_ink_bbox(img, white_threshold=args.white_threshold)
-        if not bbox:
-            continue
-        x0, y0, x1, y1 = bbox
-        sx = page.rect.width / pix.width
-        sy = page.rect.height / pix.height
-        pad_x = page.rect.width * args.margin
-        pad_y = page.rect.height * args.margin
-        crop_rect = fitz.Rect(
-            max(page.rect.x0, page.rect.x0 + x0 * sx - pad_x),
-            max(page.rect.y0, page.rect.y0 + y0 * sy - pad_y),
-            min(page.rect.x1, page.rect.x0 + x1 * sx + pad_x),
-            min(page.rect.y1, page.rect.y0 + y1 * sy + pad_y),
-        )
-        page.set_cropbox(crop_rect)
+    if not rendered_pages:
+        raise ValueError(f"PDF has no renderable pages: {in_path}")
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    doc.save(str(out_path), deflate=True, garbage=3)
+    rendered_pages[0].save(
+        str(out_path),
+        format="PDF",
+        resolution=167.0,
+        save_all=True,
+        append_images=rendered_pages[1:],
+    )
 
 
-def _pdf_to_epub(doc: fitz.Document, out_path: Path, args: argparse.Namespace) -> None:
-    font_sizes: list[float] = []
-    for page in doc:
-        info = page.get_text("dict")
-        for block in info.get("blocks", []):
-            if block.get("type") == 0:
-                for line in block.get("lines", []):
-                    for span in line.get("spans", []):
-                        if span.get("text", "").strip():
-                            font_sizes.append(float(span.get("size", 10.0)))
+def _pdf_vector(in_path: Path, out_path: Path, args: argparse.Namespace) -> None:
+    pdf = pdfium.PdfDocument(str(in_path))
+    reader = pypdf.PdfReader(str(in_path))
+    writer = pypdf.PdfWriter()
+    try:
+        for i, page in enumerate(reader.pages):
+            img = pdf[i].render(scale=1.0).to_pil().convert("L")
+            bbox = _find_ink_bbox(img, white_threshold=args.white_threshold)
+            if bbox:
+                x0, y0, x1, y1 = bbox
+                box = page.cropbox
+                ox, oy = float(box.left), float(box.bottom)
+                pw, ph = float(box.width), float(box.height)
+                sx = pw / img.width
+                sy = ph / img.height
+                pad_x = pw * args.margin
+                pad_y = ph * args.margin
+                pdf_x0 = max(ox, ox + x0 * sx - pad_x)
+                pdf_x1 = min(ox + pw, ox + x1 * sx + pad_x)
+                pdf_y0 = max(oy, oy + (img.height - y1) * sy - pad_y)
+                pdf_y1 = min(oy + ph, oy + (img.height - y0) * sy + pad_y)
+                page.cropbox.lower_left = (pdf_x0, pdf_y0)
+                page.cropbox.upper_right = (pdf_x1, pdf_y1)
+            writer.add_page(page)
+    finally:
+        pdf.close()
 
-    median_size = statistics.median(font_sizes) if font_sizes else 10.5
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open("wb") as f:
+        writer.write(f)
+
+
+def _pdf_to_epub(in_path: Path, out_path: Path, args: argparse.Namespace) -> None:
+    reader = pypdf.PdfReader(str(in_path))
     images = ImageCollector()
     chapters: list[Chapter] = []
 
-    for p_idx, page in enumerate(doc, start=1):
+    for p_idx, page in enumerate(reader.pages, start=1):
         html_parts: list[str] = []
-        info = page.get_text("dict")
-        for block in info.get("blocks", []):
-            btype = block.get("type")
-            if btype == 0:
-                text_buf: list[str] = []
-                sizes: list[float] = []
-                for line in block.get("lines", []):
-                    line_txt = "".join(s.get("text", "") for s in line.get("spans", []))
-                    for s in line.get("spans", []):
-                        if s.get("text", "").strip():
-                            sizes.append(float(s.get("size", median_size)))
-                    if line_txt.strip():
-                        text_buf.append(line_txt.strip())
-                block_text = " ".join(text_buf).strip()
-                if not block_text:
-                    continue
-                avg_size = statistics.mean(sizes) if sizes else median_size
-                safe_txt = html.escape(clean_xml_text(block_text))
-                if avg_size >= median_size * 1.35:
-                    html_parts.append(f"<h2>{safe_txt}</h2>")
-                elif avg_size >= median_size * 1.18:
-                    html_parts.append(f"<h3>{safe_txt}</h3>")
-                else:
-                    html_parts.append(f"<p>{safe_txt}</p>")
-            elif btype == 1 and not args.no_images and block.get("image"):
+        raw_text = page.extract_text() or ""
+        for para in re.split(r"\n\s*\n", raw_text):
+            cleaned = " ".join(line.strip() for line in para.splitlines() if line.strip())
+            if cleaned:
+                html_parts.append(f"<p>{html.escape(clean_xml_text(cleaned))}</p>")
+
+        if not args.no_images:
+            for img_file in getattr(page, "images", []):
                 try:
-                    data, _, _, w, h = optimize_epub_image(block["image"])
+                    data, _, _, w, h = optimize_epub_image(img_file.data)
                     fname = images.add_raw_png(data, w, h)
                     html_parts.append(f'<img src="{fname}" alt="Figure" />')
                 except Exception:
@@ -1043,8 +1030,9 @@ def _pdf_to_epub(doc: fitz.Document, out_path: Path, args: argparse.Namespace) -
     if not chapters:
         chapters.append(Chapter(title="Document", body_xhtml="<p>(No extractable text found in PDF; try --mode raster)</p>"))
 
-    title = args.title or (doc.metadata.get("title") or Path(args.input).stem)
-    author = args.author or (doc.metadata.get("author") or "prs650-press")
+    meta = reader.metadata or {}
+    title = args.title or (str(meta.get("/Title") or "").strip() or in_path.stem)
+    author = args.author or (str(meta.get("/Author") or "").strip() or "prs650-press")
     build_epub2(
         chapters=chapters,
         images=images,
@@ -1066,13 +1054,12 @@ def cmd_pdf(args: argparse.Namespace) -> int:
         raise FileNotFoundError(f"PDF not found: {in_path}")
     out_path = Path(args.output)
 
-    with fitz.open(str(in_path)) as doc:
-        if args.mode == "raster":
-            _pdf_raster(doc, out_path, args)
-        elif args.mode == "vector":
-            _pdf_vector(doc, out_path, args)
-        elif args.mode == "epub":
-            _pdf_to_epub(doc, out_path, args)
+    if args.mode == "raster":
+        _pdf_raster(in_path, out_path, args)
+    elif args.mode == "vector":
+        _pdf_vector(in_path, out_path, args)
+    elif args.mode == "epub":
+        _pdf_to_epub(in_path, out_path, args)
 
     print(f"Created {args.mode.upper()} output: {out_path} ({out_path.stat().st_size:,} bytes)")
     return 0
@@ -1146,24 +1133,26 @@ def _inspect_epub(path: Path) -> int:
 
 def _inspect_pdf(path: Path) -> int:
     warnings: list[str] = []
-    with fitz.open(str(path)) as doc:
-        pages = len(doc)
-        if pages == 0:
-            print(f"[FAIL] PDF has 0 pages: {path}")
-            return 1
-        rect = doc[0].rect
-        ratio = rect.width / rect.height if rect.height else 0
-        if not (0.68 <= ratio <= 0.82 or 1.22 <= ratio <= 1.45):
-            warnings.append(f"Aspect ratio {ratio:.2f} differs from PRS-650 3:4 (0.75) or 4:3 (1.33)")
-        file_mb = path.stat().st_size / (1024 * 1024)
-        if file_mb > 50:
-            warnings.append(f"Large file ({file_mb:.1f} MB) may load slowly on PRS-650")
+    reader = pypdf.PdfReader(str(path))
+    pages = len(reader.pages)
+    if pages == 0:
+        print(f"[FAIL] PDF has 0 pages: {path}")
+        return 1
+    box = reader.pages[0].cropbox
+    w = float(box.width)
+    h = float(box.height)
+    ratio = w / h if h else 0
+    if not (0.68 <= ratio <= 0.82 or 1.22 <= ratio <= 1.45):
+        warnings.append(f"Aspect ratio {ratio:.2f} differs from PRS-650 3:4 (0.75) or 4:3 (1.33)")
+    file_mb = path.stat().st_size / (1024 * 1024)
+    if file_mb > 50:
+        warnings.append(f"Large file ({file_mb:.1f} MB) may load slowly on PRS-650")
 
     status = "WARN" if warnings else "PASS"
     print(f"[{status}] PDF Inspection: {path}")
-    print(f"  Pages: {pages} | Size: {path.stat().st_size:,} bytes | First page: {rect.width:.1f}x{rect.height:.1f} pt (ratio {ratio:.2f})")
-    for w in warnings:
-        print(f"  WARN: {w}")
+    print(f"  Pages: {pages} | Size: {path.stat().st_size:,} bytes | First page: {w:.1f}x{h:.1f} pt (ratio {ratio:.2f})")
+    for w_msg in warnings:
+        print(f"  WARN: {w_msg}")
     return 0
 
 

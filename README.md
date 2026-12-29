@@ -77,6 +77,14 @@ uv run scripts/prs650_press.py inspect article.epub
 
 ---
 
+## Disclaimer & Trademarks / 免責事項・著作権・商標
+
+- **非公式プロジェクト / Unofficial Tool**: `prs650-press` is an independent, unofficial open-source project and is not affiliated with, endorsed by, or sponsored by Sony Corporation, E Ink Corporation, or Adobe Inc.
+- **商標 / Trademarks**: "Sony", "Reader", "PRS-650", "E Ink", and "Adobe" are trademarks or registered trademarks of their respective owners. Product names are used solely for compatibility description.
+- **著作権・利用上の注意 / Copyright & Fair Use**: 変換ツール自体はオープンソースですが、Web記事・ブログ・PDF等の変換データは著作権法（私的利用の範囲）および各サイトの利用規約を遵守してご利用ください。第三者の著作物を変換したファイルの再配布は行わないでください。
+
+---
+
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE) — All Python dependencies (`httpx`, `beautifulsoup4`, `lxml`, `readability-lxml`, `markdown`, `Pillow`, `pypdf`, `pypdfium2`) use permissive open-source licenses (MIT / BSD / Apache-2.0).
