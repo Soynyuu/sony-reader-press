@@ -62,7 +62,9 @@ Requires only [`uv`](https://docs.astral.sh/uv/). Run directly from GitHub witho
 uvx --from git+https://github.com/Soynyuu/sony-reader-press sony-reader-press web "https://example.com/post" -o article.epub
 ```
 
-### 2. As an Agent Skill (Antigravity / Claude Code / Codex / Cursor)
+### 2. As an Agent Skill (Antigravity / Claude Code / Codex / Cursor / Meta Muse / OpenAI dots)
+
+Built on the open `SKILL.md` standard, it works across coding agents as well as persistent personal AI agents such as **Meta Muse** and **OpenAI dots**.
 
 ```bash
 npx skills add Soynyuu/sony-reader-press
@@ -82,6 +84,7 @@ Once the skill is installed, just ask your AI agent in natural language:
 - "Bundle the latest 5 posts from this RSS feed into a PRS-T1 ebook."
 - "Crop margins and split this 2-column academic paper PDF for my PRS-350."
 - "Convert this Markdown book into a Sony Reader EPUB and validate it with inspect."
+- "Every morning, bundle the latest posts from my favorite RSS feeds into a Sony Reader EPUB."
 
 ### 3. Local CLI (`git clone` + `uv run`)
 

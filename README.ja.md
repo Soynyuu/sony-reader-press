@@ -64,7 +64,9 @@
 uvx --from git+https://github.com/Soynyuu/sony-reader-press sony-reader-press web "https://example.com/post" -o article.epub
 ```
 
-### 2. Agent Skill として導入（Antigravity / Claude Code / Codex / Cursor）
+### 2. Agent Skill として導入（Antigravity / Claude Code / Codex / Cursor / Meta Muse / OpenAI dots）
+
+オープン標準の `SKILL.md` 形式のため、コーディングエージェントだけでなく **Meta Muse** や **OpenAI dots** など `SKILL.md` 対応のパーソナル AI エージェントでも活用できます。
 
 ```bash
 npx skills add Soynyuu/sony-reader-press
@@ -84,6 +86,7 @@ git clone https://github.com/Soynyuu/sony-reader-press.git ~/.agents/skills/sony
 - 「このブログの RSS フィードから最新5記事をまとめて PRS-T1 用の電子書籍にして」
 - 「この2段組の論文 PDF を PRS-350 / PRS-T2 向けに余白カット＆左右分割して」
 - 「この Markdown ファイルを Sony Reader 用の EPUB 2 に変換して検証して」
+- 「毎朝お気に入りブログの RSS フィードから最新記事をまとめて Sony Reader 用 EPUB を作っておいて」
 
 ### 3. ローカル CLI として使う（`git clone` + `uv run`）
 

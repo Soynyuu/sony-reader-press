@@ -14,7 +14,7 @@
 
 ## Installation
 
-- Agent Skill: `npx skills add Soynyuu/sony-reader-press`
+- Agent Skill (`SKILL.md` standard — compatible with Antigravity, Claude Code, Codex, Cursor, Meta Muse, OpenAI dots, etc.): `npx skills add Soynyuu/sony-reader-press`
 - Zero-clone CLI: `uvx --from git+https://github.com/Soynyuu/sony-reader-press sony-reader-press --help`
 - Local CLI: `uv run scripts/sony_reader_press.py --help`
 
