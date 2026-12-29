@@ -1,15 +1,17 @@
-# Sony Reader PRS-650 Specifications & Conversion Guide
+# Sony Reader PRS-350 / PRS-650 / PRS-T1 / PRS-T2 Specifications & Conversion Guide
 
 ## Hardware & Display
 
-| Spec | Value |
-| :--- | :--- |
-| Model | Sony Reader Touch Edition (PRS-650, 2010) |
-| Display | 6-inch E Ink Pearl (infrared Clear Touch, no glare layer) |
-| Resolution | **600 × 800 px** (3:4 portrait, ~167 ppi) |
-| Grayscale | **16-level grayscale** |
-| Internal Storage | ~2 GB user-accessible + Memory Stick PRO Duo / SD card slot |
-| Supported Formats | EPUB (2.0.1 / Adobe DRM), PDF, BBeB (`.lrf`/`.lrx`), TXT, RTF, JPEG, GIF, PNG, BMP, MP3, AAC |
+All four models share the same **600 × 800 px** resolution, **16-level grayscale E Ink Pearl** display, and **EPUB 2.0.1 (Adobe RMSDK)** engine:
+
+| Model | Screen | Resolution | Grayscale |
+| :--- | :--- | :--- | :--- |
+| **PRS-350** (Pocket Edition, 2010) | 5-inch E Ink Pearl | **600 × 800 px** (3:4, ~200 ppi) | 16-level grayscale |
+| **PRS-650** (Touch Edition, 2010) | 6-inch E Ink Pearl | **600 × 800 px** (3:4, ~167 ppi) | 16-level grayscale |
+| **PRS-T1** (Wi-Fi, 2011) | 6-inch E Ink Pearl | **600 × 800 px** (3:4, ~167 ppi) | 16-level grayscale |
+| **PRS-T2** (Wi-Fi, 2012) | 6-inch E Ink Pearl | **600 × 800 px** (3:4, ~167 ppi) | 16-level grayscale |
+
+Supported Formats: EPUB (2.0.1 / Adobe DRM), PDF, TXT, JPEG, GIF, PNG, BMP (plus BBeB/RTF/Audio on PRS-350/650/T1).
 
 ---
 
@@ -54,10 +56,11 @@ Because PRS-650 PDF reflow is limited and real-time zoom/margin-cut can be slow 
 
 ---
 
-## USB Transfer to PRS-650
+## USB Transfer to Sony Reader
 
-1. Connect the PRS-650 to your Mac/PC via USB.
-2. Mount the `READER` volume (and optionally `SETTINGS` or an inserted SD card).
+1. Connect the Sony Reader via USB.
+2. Mount the `READER` volume (and optionally an inserted SD / microSD card).
 3. Copy `.epub` or `.pdf` files into:
-   - `READER/database/media/books/` (or the root of `READER` / SD card).
-4. **Safely eject** the volume (`diskutil eject /Volumes/READER` on macOS) and wait a few seconds for the PRS-650 to index the new books.
+   - **PRS-350 / PRS-650**: `READER/database/media/books/` (or the root of `READER` / SD card).
+   - **PRS-T1 / PRS-T2**: `READER/Sony_Reader/media/books/` (or the root of `READER` / microSD card).
+4. **Safely eject** the volume (`diskutil eject /Volumes/READER` on macOS) and wait a few seconds for the device to index the new books.

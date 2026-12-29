@@ -2,15 +2,16 @@
 name: prs650-press
 description: >-
   Convert blogs, websites, RSS/Atom feeds, Markdown/HTML/text files, and PDFs
-  into Sony Reader PRS-650 optimized EPUB 2.0.1 or 6-inch E Ink (600x800,
-  16-level grayscale) PDF files, and inspect/validate files for PRS-650
-  compatibility. Use when the user asks to create ebooks or reading data for
-  Sony Reader PRS-650 from web pages, blogs, feeds, local documents, or PDFs.
+  into EPUB 2.0.1 or 600x800 16-level grayscale E Ink PDF files optimized for
+  Sony Reader PRS-650 and compatible models (PRS-350, PRS-T1, PRS-T2), and
+  inspect/validate files for compatibility. Use when the user asks to create
+  ebooks or reading data for Sony Reader PRS-350, PRS-650, PRS-T1, or PRS-T2
+  from web pages, blogs, feeds, local documents, or PDFs.
 ---
 
 # prs650-press
 
-Convert blogs, websites, RSS/Atom feeds, local documents, and PDFs into files tailored for the **Sony Reader PRS-650** (6-inch E Ink Pearl, 600×800 px, 16-level grayscale, Adobe RMSDK EPUB 2.0.1).
+Convert blogs, websites, RSS/Atom feeds, local documents, and PDFs into files tailored for **Sony Reader PRS-350 / PRS-650 / PRS-T1 / PRS-T2** (E Ink Pearl, 600×800 px, 16-level grayscale, Adobe RMSDK EPUB 2.0.1).
 
 ## Format Decision Guide
 

@@ -1,6 +1,6 @@
 # prs650-press
 
-> An open-source Agent Skill and zero-setup Python CLI (`uv run`) for converting blogs, websites, RSS/Atom feeds, Markdown/HTML/text files, and PDFs into Sony Reader PRS-650–optimized EPUB 2.0.1 ebooks and 6-inch E Ink (600×800 px, 16-level grayscale) PDFs.
+> An open-source Agent Skill and zero-setup Python CLI (`uv run`) for converting blogs, websites, RSS/Atom feeds, Markdown/HTML/text files, and PDFs into EPUB 2.0.1 ebooks and 600×800 px (16-level grayscale) E Ink PDFs optimized for Sony Reader PRS-350, PRS-650, PRS-T1, and PRS-T2.
 
 ## Key Capabilities
 

@@ -5,9 +5,22 @@
 [![uv](https://img.shields.io/badge/uv-zero--setup-purple.svg)](https://docs.astral.sh/uv/)
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-skills.sh-green.svg)](./SKILL.md)
 
-**`prs650-press`** is an open-source **Agent Skill** and **zero-setup Python CLI** that converts blogs, websites, RSS/Atom feeds, Markdown/HTML/text files, and PDFs into **Sony Reader PRS-650**–optimized **EPUB 2.0.1** ebooks and **6-inch E Ink (600×800 px, 16-level grayscale) PDFs**.
+**`prs650-press`** is an open-source **Agent Skill** and **zero-setup Python CLI** that converts blogs, websites, RSS/Atom feeds, Markdown/HTML/text files, and PDFs into **EPUB 2.0.1** ebooks and **600×800 px (16-level grayscale) E Ink PDFs** optimized for **Sony Reader PRS-650** and compatible models (**PRS-350 / PRS-T1 / PRS-T2**).
 
-**`prs650-press`** は、**Sony Reader PRS-650**（6インチ E Ink Pearl / 600×800px / 16階調グレースケール）向けに、ブログ・Webサイト・RSS/Atomフィード・Markdown・HTML・テキスト・自炊/論文PDFを最適化変換・検証する **Agent Skill 兼 スタンドアロン CLI ツール**です。
+**`prs650-press`** は、**Sony Reader PRS-350 / PRS-650 / PRS-T1 / PRS-T2**（共通仕様：600×800px / 16階調グレースケール E Ink Pearl / EPUB 2.0.1・Adobe RMSDK）向けに、ブログ・Webサイト・RSS/Atomフィード・Markdown・HTML・テキスト・自炊/論文PDFを最適化変換・検証する **Agent Skill 兼 スタンドアロン CLI ツール**です。
+
+---
+
+## Compatible Sony Reader Models / 対応機種
+
+All four models share the exact same **600×800 px** resolution, **16-level grayscale E Ink Pearl** display, and **EPUB 2.0.1 (Adobe RMSDK)** rendering engine, so generated files work natively across all of them:
+
+| Model | Screen | Resolution & Grayscale | Formats |
+| :--- | :--- | :--- | :--- |
+| **PRS-350** (Pocket Edition, 2010) | 5-inch E Ink Pearl | 600×800 px, 16-level grayscale | EPUB 2.0.1, PDF |
+| **PRS-650** (Touch Edition, 2010) | 6-inch E Ink Pearl | 600×800 px, 16-level grayscale | EPUB 2.0.1, PDF |
+| **PRS-T1** (Wi-Fi, 2011) | 6-inch E Ink Pearl | 600×800 px, 16-level grayscale | EPUB 2.0.1, PDF |
+| **PRS-T2** (Wi-Fi, 2012) | 6-inch E Ink Pearl | 600×800 px, 16-level grayscale | EPUB 2.0.1, PDF |
 
 ---
 
@@ -141,10 +154,12 @@ No. `prs650_press.py` uses PEP 723 inline script metadata, so `uv run scripts/pr
 </details>
 
 <details>
-<summary><strong>Q: How do I transfer generated files to the PRS-650?</strong></summary>
+<summary><strong>Q: How do I transfer generated files to PRS-350 / PRS-650 / PRS-T1 / PRS-T2?</strong></summary>
 
-1. Connect the PRS-650 via USB.
-2. Copy `.epub` or `.pdf` files into `READER/database/media/books/` (or the root of `READER` / an inserted SD card).
+1. Connect the Sony Reader via USB.
+2. Copy `.epub` or `.pdf` files into:
+   - **PRS-350 / PRS-650**: `READER/database/media/books/` (or the root of `READER` / SD card).
+   - **PRS-T1 / PRS-T2**: `READER/Sony_Reader/media/books/` (or the root of `READER` / microSD card).
 3. Safely eject the volume (`diskutil eject /Volumes/READER` on macOS) and wait a few seconds for indexing.
 </details>
 
@@ -167,7 +182,7 @@ prs650-press/
 ## Disclaimer & Trademarks / 免責事項・著作権・商標
 
 - **非公式プロジェクト / Unofficial Tool**: `prs650-press` is an independent, unofficial open-source project and is not affiliated with, endorsed by, or sponsored by Sony Corporation, E Ink Corporation, or Adobe Inc.
-- **商標 / Trademarks**: "Sony", "Reader", "PRS-650", "E Ink", and "Adobe" are trademarks or registered trademarks of their respective owners. Product names are used solely for compatibility description.
+- **商標 / Trademarks**: "Sony", "Reader", "PRS-350", "PRS-650", "PRS-T1", "PRS-T2", "E Ink", and "Adobe" are trademarks or registered trademarks of their respective owners. Product names are used solely for compatibility description.
 - **著作権・利用上の注意 / Copyright & Fair Use**: 変換ツール自体はオープンソースですが、Web記事・ブログ・PDF等の変換データは著作権法（私的利用の範囲）および各サイトの利用規約を遵守してご利用ください。第三者の著作物を変換したファイルの再配布は行わないでください。
 
 ---
