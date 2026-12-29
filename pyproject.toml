@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sony-reader-press"
+version = "0.2.0"
+description = "Convert blogs, websites, RSS feeds, Markdown, and PDFs into Sony Reader PRS-350/650/T1/T2 optimized EPUB 2.0.1 & 600x800 E Ink PDFs."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "httpx>=0.27",
+  "beautifulsoup4>=4.12",
+  "lxml>=5.0",
+  "lxml-html-clean>=0.2",
+  "readability-lxml>=0.8.1",
+  "markdown>=3.6",
+  "pillow>=10.0",
+  "pypdf>=5.0",
+  "pypdfium2>=4.30",
+]
+
+[project.scripts]
+sony-reader-press = "sony_reader_press:main"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["scripts/sony_reader_press.py"]
+
+[tool.hatch.build.targets.wheel.sources]
+"scripts" = ""

@@ -13,7 +13,7 @@
 #   "pypdfium2>=4.30",
 # ]
 # ///
-"""prs650-press: Convert blogs, websites, feeds, docs, and PDFs for Sony Reader PRS-650."""
+"""sony-reader-press: Convert blogs, websites, feeds, docs, and PDFs for Sony Reader PRS-350/650/T1/T2."""
 
 from __future__ import annotations
 
@@ -481,7 +481,7 @@ def generate_cover_png(title: str, author: str) -> bytes:
             bbox = draw.textbbox((0, 0), line, font=author_font)
             ay += (bbox[3] - bbox[1]) + 10
 
-    draw.text((60, PRS650_H - 80), "Sony Reader PRS-650 Edition", fill=96, font=footer_font)
+    draw.text((60, PRS650_H - 80), "Sony Reader Edition", fill=96, font=footer_font)
 
     img = quantize_16_gray(img)
     buf = io.BytesIO()
@@ -771,7 +771,7 @@ def cmd_web(args: argparse.Namespace) -> int:
     chapters = [extract_chapter_from_source(inp, images, args.no_images) for inp in args.inputs]
 
     title = args.title or (chapters[0].title if len(chapters) == 1 else "Web Collection")
-    author = args.author or (urlparse(args.inputs[0]).netloc if is_http_url(args.inputs[0]) else "prs650-press")
+    author = args.author or (urlparse(args.inputs[0]).netloc if is_http_url(args.inputs[0]) else "sony-reader-press")
     source_url = args.inputs[0] if len(args.inputs) == 1 and is_http_url(args.inputs[0]) else ""
 
     out_path = Path(args.output)
@@ -1032,7 +1032,7 @@ def _pdf_to_epub(in_path: Path, out_path: Path, args: argparse.Namespace) -> Non
 
     meta = reader.metadata or {}
     title = args.title or (str(meta.get("/Title") or "").strip() or in_path.stem)
-    author = args.author or (str(meta.get("/Author") or "").strip() or "prs650-press")
+    author = args.author or (str(meta.get("/Author") or "").strip() or "sony-reader-press")
     build_epub2(
         chapters=chapters,
         images=images,
@@ -1170,7 +1170,7 @@ def cmd_inspect(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="prs650_press", description="Convert web/docs/PDFs for Sony Reader PRS-650.")
+    parser = argparse.ArgumentParser(prog="sony-reader-press", description="Convert web/docs/PDFs for Sony Reader PRS-350/650/T1/T2.")
     sub = parser.add_subparsers(dest="command", required=True)
 
     def add_epub_flags(p: argparse.ArgumentParser) -> None:

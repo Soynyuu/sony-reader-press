@@ -1,5 +1,5 @@
 ---
-name: prs650-press
+name: sony-reader-press
 description: >-
   Convert blogs, websites, RSS/Atom feeds, Markdown/HTML/text files, and PDFs
   into EPUB 2.0.1 or 600x800 16-level grayscale E Ink PDF files optimized for
@@ -9,7 +9,7 @@ description: >-
   from web pages, blogs, feeds, local documents, or PDFs.
 ---
 
-# prs650-press
+# sony-reader-press
 
 Convert blogs, websites, RSS/Atom feeds, local documents, and PDFs into files tailored for **Sony Reader PRS-350 / PRS-650 / PRS-T1 / PRS-T2** (E Ink Pearl, 600×800 px, 16-level grayscale, Adobe RMSDK EPUB 2.0.1).
 
@@ -33,13 +33,13 @@ All commands run self-contained via `uv run` (PEP 723 inline dependencies; no ma
 ### 1. Convert Web Pages, Blogs, or Local Docs (`web`)
 
 ```bash
-uv run ./scripts/prs650_press.py web "https://example.com/post" -o output.epub
+uv run ./scripts/sony_reader_press.py web "https://example.com/post" -o output.epub
 ```
 
 Multiple URLs or local files (`.md`, `.html`, `.txt`) can be combined into one multi-chapter EPUB:
 
 ```bash
-uv run ./scripts/prs650_press.py web ch1.md ch2.md "https://example.com/ch3" \
+uv run ./scripts/sony_reader_press.py web ch1.md ch2.md "https://example.com/ch3" \
   --title "My Collection" --author "Author Name" -o collection.epub
 ```
 
@@ -51,7 +51,7 @@ Useful flags:
 ### 2. Convert RSS / Atom Feeds (`feed`)
 
 ```bash
-uv run ./scripts/prs650_press.py feed "https://example.com/feed.xml" --limit 10 -o feed.epub
+uv run ./scripts/sony_reader_press.py feed "https://example.com/feed.xml" --limit 10 -o feed.epub
 ```
 
 Use `--fetch-full` if the feed only provides short excerpts and you want to fetch each article's full page.
@@ -60,19 +60,19 @@ Use `--fetch-full` if the feed only provides short excerpts and you want to fetc
 
 ```bash
 # Default: auto-crop margins, enhance contrast, resize to 600x800 16-level grayscale
-uv run ./scripts/prs650_press.py pdf input.pdf -o output_prs650.pdf
+uv run ./scripts/sony_reader_press.py pdf input.pdf -o output_prs.pdf
 
 # 2-column academic paper (split left/right columns + top/bottom)
-uv run ./scripts/prs650_press.py pdf paper.pdf -o paper_prs650.pdf --mode raster --split 2col
+uv run ./scripts/sony_reader_press.py pdf paper.pdf -o paper_prs.pdf --mode raster --split 2col
 
 # Tall single-column page (split top/bottom halves) or landscape mode
-uv run ./scripts/prs650_press.py pdf slides.pdf -o slides_prs650.pdf --landscape
+uv run ./scripts/sony_reader_press.py pdf slides.pdf -o slides_prs.pdf --landscape
 
 # Vector margin crop (fast, tiny file, keeps sharp vector text)
-uv run ./scripts/prs650_press.py pdf clean.pdf -o clean_prs650.pdf --mode vector
+uv run ./scripts/sony_reader_press.py pdf clean.pdf -o clean_prs.pdf --mode vector
 
 # Reflowable EPUB 2 extraction from text PDF
-uv run ./scripts/prs650_press.py pdf book.pdf -o book_prs650.epub --mode epub
+uv run ./scripts/sony_reader_press.py pdf book.pdf -o book_prs.epub --mode epub
 ```
 
 ### 4. Validate Output (`inspect`) — Mandatory
@@ -80,11 +80,11 @@ uv run ./scripts/prs650_press.py pdf book.pdf -o book_prs650.epub --mode epub
 Always run `inspect` on every generated `.epub` or `.pdf` before delivering it to the user:
 
 ```bash
-uv run ./scripts/prs650_press.py inspect output.epub
+uv run ./scripts/sony_reader_press.py inspect output.epub
 ```
 
 Confirm it reports `PASS` (or `WARN` with acceptable notes) and exits with code `0`. If it reports `FAIL`, fix the cause and re-run.
 
 ## Reference
 
-See [prs650-specs.md](./references/prs650-specs.md) for detailed PRS-650 hardware constraints, Japanese/EPUB 2 notes, and USB transfer instructions (`READER/database/media/books/`).
+See [sony-reader-specs.md](./references/sony-reader-specs.md) for detailed Sony Reader hardware constraints, Japanese/EPUB 2 notes, and USB transfer instructions.
